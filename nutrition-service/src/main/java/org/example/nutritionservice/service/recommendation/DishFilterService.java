@@ -17,7 +17,7 @@ public class DishFilterService {
     private static final int CALC_SCALE = 4;
 
     /**
-     * Loc ung vien cho slot, chia target theo so mon va noi bien [0.5x, 1.5x].
+     * Loc ung vien cho slot, chia target theo so mon
      */
     public List<DishCandidate> filterCandidatesForSlot(
             SlotCode slot,
@@ -31,13 +31,14 @@ public class DishFilterService {
 
         BigDecimal minServing = configs.getDecimal("filter.serving_min");
         BigDecimal maxServing = configs.getDecimal("filter.serving_max");
+        BigDecimal tolerance = configs.getDecimal("filter.kcal_tolerance");
         BigDecimal targetPerDish = slotKcalTarget.divide(
                 BigDecimal.valueOf(dishesNeededInSlot),
                 CALC_SCALE,
                 RoundingMode.HALF_UP
         );
-        BigDecimal lowerBound = targetPerDish.multiply(new BigDecimal("0.5"));
-        BigDecimal upperBound = targetPerDish.multiply(new BigDecimal("1.5"));
+        BigDecimal lowerBound = targetPerDish.multiply(BigDecimal.ONE.subtract(tolerance));
+        BigDecimal upperBound = targetPerDish.multiply(BigDecimal.ONE.add(tolerance));
 
         return allActiveDishesInSlot.stream()
                 .filter(dish -> dish.getSlotCode() == slot && Boolean.TRUE.equals(dish.getIsActive()))
